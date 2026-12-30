@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "ProjectBrain Caption Capture",
+  "version": "0.6.0",
+  "description": "Collect visible captions from a selected meeting region for transcript review.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "receiver.js"
+      ],
+      "include_globs": [
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
+      ]
+    }
+  ]
+}

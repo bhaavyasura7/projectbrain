@@ -1,0 +1,32 @@
+name: ProjectBrain Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Run isolated Docker PostgreSQL, migrations, and test suites
+        run: bash scripts/verify-docker.sh
+
+      - name: Verify production Next.js build
+        working-directory: apps/web
+        run: |
+          npm run contracts
+          npm run build

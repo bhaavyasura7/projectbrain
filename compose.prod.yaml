@@ -1,0 +1,38 @@
+# Production TLS reverse-proxy override (requires PB_DOMAIN and strong POSTGRES_PASSWORD).
+# Validate with: docker compose -f compose.yaml -f compose.prod.yaml config --quiet
+services:
+  api:
+    environment:
+      PB_INSECURE_LOCAL_COOKIE: "0"
+      PB_LOCAL_KEY: ""
+      PB_PUBLIC_ORIGIN: https://${PB_DOMAIN:-localhost}
+    ports: []
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_BASE: /api
+    environment:
+      PROJECTBRAIN_API_ORIGIN: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.8-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PB_DOMAIN: ${PB_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

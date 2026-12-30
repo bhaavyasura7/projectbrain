@@ -1,0 +1,40 @@
+# Isolated test database: no host ports, no live volume, no external model access.
+# Use through scripts/verify-docker.sh, which creates a unique Compose project.
+services:
+  test-db:
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
+    environment:
+      POSTGRES_DB: projectbrain_test
+      POSTGRES_USER: projectbrain_test
+      POSTGRES_PASSWORD: verification-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectbrain_test -d projectbrain_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks:
+      - verification
+  api-test:
+    build:
+      context: ./services/api
+      target: verification
+    environment:
+      DATABASE_URL: postgresql+asyncpg://projectbrain_test:verification-only@test-db:5432/projectbrain_test
+      PB_TEST_POSTGRES_URL: postgresql+asyncpg://projectbrain_test:verification-only@test-db:5432/projectbrain_test
+      PB_VERIFY_VECTOR: "1"
+      PB_MODELS_CONFIG: /config/models.local.yaml
+    volumes:
+      - ./scripts/vector.sql:/vector.sql:ro
+      - ./config/models.local.yaml:/config/models.local.yaml:ro
+      - ./eval:/eval:ro
+      - ./services/mcp:/mcp:ro
+    depends_on:
+      test-db:
+        condition: service_healthy
+    networks:
+      - verification
+networks:
+  verification:
+    internal: true

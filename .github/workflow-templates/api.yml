@@ -1,0 +1,36 @@
+name: ProjectBrain API
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_DB: projectbrain
+          POSTGRES_USER: projectbrain
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U projectbrain"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://projectbrain:ci-only@localhost:5432/projectbrain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.14"
+      - run: pip install -r requirements-test.txt -r requirements-migrations.txt
+      - run: alembic upgrade head
+      - run: python -m pytest -q
+        env:
+          PB_TEST_POSTGRES_URL: postgresql+asyncpg://projectbrain:ci-only@localhost:5432/projectbrain

@@ -1,0 +1,93 @@
+services:
+  db:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: projectbrain
+      POSTGRES_USER: projectbrain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - projectbrain_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectbrain -d projectbrain"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build: ./services/api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://projectbrain:${POSTGRES_PASSWORD}@db:5432/projectbrain
+      PB_WORKDAY_HOURS: ${PB_WORKDAY_HOURS:-8}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_LLM_BASE_URL: ${SARVAM_LLM_BASE_URL:-}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      PB_EMBED_URL: ${PB_EMBED_URL:-http://host.docker.internal:11434/api/embed}
+      PB_EMBED_MODEL: ${PB_EMBED_MODEL:-nomic-embed-text}
+      PB_SARVAM_MODEL: ${PB_SARVAM_MODEL:-sarvam-105b}
+      PB_MODELS_CONFIG: ${PB_MODELS_CONFIG:-}
+      PB_GITHUB_WEBHOOK_SECRET: ${PB_GITHUB_WEBHOOK_SECRET:-}
+      PB_PLANE_BASE_URL: ${PB_PLANE_BASE_URL:-}
+      PB_PLANE_API_KEY: ${PB_PLANE_API_KEY:-}
+      PB_ENABLE_GITHUB: ${PB_ENABLE_GITHUB:-0}
+      PB_ENABLE_PLANE: ${PB_ENABLE_PLANE:-0}
+      PB_ENABLE_SPEECH: ${PB_ENABLE_SPEECH:-0}
+      PB_SARVAM_STT_ENABLED: ${PB_SARVAM_STT_ENABLED:-0}
+      PB_WHISPER_MODEL_PATH: ${PB_WHISPER_MODEL_PATH:-}
+      PB_ENABLE_MEETILY: ${PB_ENABLE_MEETILY:-0}
+      PB_ENABLE_KHOJ: ${PB_ENABLE_KHOJ:-0}
+      PB_ENABLE_GCAL: ${PB_ENABLE_GCAL:-0}
+      PB_ENABLE_CAPTURE: ${PB_ENABLE_CAPTURE:-0}
+      PB_ENABLE_VSCODE: ${PB_ENABLE_VSCODE:-0}
+      PB_ENABLE_PWA: ${PB_ENABLE_PWA:-0}
+      PB_ENABLE_MCP: ${PB_ENABLE_MCP:-0}
+      PB_ENABLE_BOT: ${PB_ENABLE_BOT:-0}
+      PB_RECALL_PROJECT: ${PB_RECALL_PROJECT:-}
+      PB_RECALL_REGION: ${PB_RECALL_REGION:-}
+      RECALL_API_KEY: ${RECALL_API_KEY:-}
+      PB_LOCAL_KEY: ${PB_LOCAL_KEY:-}
+      PB_PUBLIC_ORIGIN: ${PB_PUBLIC_ORIGIN:-http://localhost:3000}
+      PB_INSECURE_LOCAL_COOKIE: ${PB_INSECURE_LOCAL_COOKIE:-0}
+    volumes:
+      - ./config:/config:ro
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn projectbrain.main:create_app --factory --host 0.0.0.0 --port 8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  worker:
+    build: ./services/api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://projectbrain:${POSTGRES_PASSWORD}@db:5432/projectbrain
+      PB_WORKDAY_HOURS: ${PB_WORKDAY_HOURS:-8}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_LLM_BASE_URL: ${SARVAM_LLM_BASE_URL:-}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      PB_MODELS_CONFIG: ${PB_MODELS_CONFIG:-}
+      PB_WORKER_HEARTBEAT: /home/projectbrain/worker.ready
+      PB_WORKER_USE_MODEL: ${PB_WORKER_USE_MODEL:-1}
+      PB_WORKER_MAINTENANCE_SECONDS: ${PB_WORKER_MAINTENANCE_SECONDS:-60}
+      PB_ENABLE_BOT: ${PB_ENABLE_BOT:-0}
+      PB_RECALL_PROJECT: ${PB_RECALL_PROJECT:-}
+      PB_RECALL_REGION: ${PB_RECALL_REGION:-}
+      RECALL_API_KEY: ${RECALL_API_KEY:-}
+      PB_WORKER_AUTO_PURGE: ${PB_WORKER_AUTO_PURGE:-0}
+    volumes:
+      - ./config:/config:ro
+    command: ["python", "-m", "projectbrain.worker"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; from pathlib import Path; from projectbrain.worker import healthy; raise SystemExit(not healthy(Path(os.environ['PB_WORKER_HEARTBEAT']), time.time()))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  projectbrain_db:

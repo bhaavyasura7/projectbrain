@@ -1,0 +1,22 @@
+# Copy to models.yaml. Keys come from environment variables only.
+providers:
+  sarvam: {kind: hosted, base_url_env: SARVAM_LLM_BASE_URL, key_env: SARVAM_API_KEY, approved_for_real_data: false}
+  local:  {kind: local, base_url_env: LOCAL_LLM_BASE_URL, approved_for_real_data: true}
+llm:
+  candidates:
+    - {id: sarvam-105b, provider: sarvam, inr_in: 10, inr_out: 25}
+    - {id: deepseekv4.1-flash-1214, provider: sarvam, inr_in: 14, inr_out: 55}
+    - {id: glm5.3-flash, provider: sarvam, inr_in: 13.5, inr_out: 45}
+    - {id: qwen38-27b, provider: sarvam, inr_in: 18, inr_out: 230}
+    - {id: glm5.3, provider: sarvam, inr_in: 126, inr_out: 390, escalation_only: true}
+  # Set after evaluation. Empty means manual mode.
+  extraction: {primary: null, fallbacks: []}
+  planning:   {primary: null, fallbacks: []}
+stt:
+  candidates:
+    - {id: "saaras:v4", provider: sarvam, inr_per_min: 0.49, inr_per_min_diarized: 0.59}
+    - {id: whisper, provider: local, inr_per_min: 0}
+  primary: null
+  fallbacks: []
+limits: {monthly_inr: 0, max_retries: 1, timeout_seconds: 60}  # monthly_inr 0 = no paid calls
+prices_checked: "2026-12-25"

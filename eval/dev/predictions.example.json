@@ -1,0 +1,26 @@
+{
+  "split": "development",
+  "run_id": "example-manual-fixture",
+  "model": "none",
+  "prompt_version": "format-example-v1",
+  "method": "hand-authored-format-example-not-inference",
+  "results": [
+    {
+      "case_id": "en-blocker",
+      "status": "complete",
+      "candidates": [
+        {
+          "kind": "blocker",
+          "source_ref": "SMOKE-01",
+          "quote": "PB-101 is blocked because the test database is unavailable."
+        }
+      ]
+    },
+    {
+      "case_id": "en-no-action",
+      "status": "complete",
+      "candidates": [],
+      "abstain_reason": "No action in the source."
+    }
+  ]
+}

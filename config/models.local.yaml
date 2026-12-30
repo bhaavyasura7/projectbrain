@@ -1,0 +1,7 @@
+# Manual mode until a real provider is configured.
+providers: {}
+llm:
+  candidates: []
+  extraction: {primary: null, fallbacks: []}
+  planning: {primary: null, fallbacks: []}
+limits: {monthly_inr: 0, max_retries: 1, timeout_seconds: 5}

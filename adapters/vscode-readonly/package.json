@@ -1,0 +1,46 @@
+{
+  "name": "projectbrain-readonly",
+  "displayName": "ProjectBrain (Read-Only)",
+  "description": "View ProjectBrain project tasks and approved ADRs in VS Code without write permissions.",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onView:projectbrainTasks",
+    "onView:projectbrainAdrs"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "projectbrain",
+          "title": "ProjectBrain",
+          "icon": "$(Checklist)"
+        }
+      ]
+    },
+    "views": {
+      "projectbrain": [
+        { "id": "projectbrainTasks", "name": "Tasks (Read-Only)" },
+        { "id": "projectbrainAdrs", "name": "Approved ADRs" }
+      ]
+    },
+    "configuration": {
+      "title": "ProjectBrain",
+      "properties": {
+        "projectbrain.apiOrigin": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "ProjectBrain API origin"
+        },
+        "projectbrain.projectId": {
+          "type": "string",
+          "default": "",
+          "description": "Scoped project UUID"
+        }
+      }
+    }
+  }
+}

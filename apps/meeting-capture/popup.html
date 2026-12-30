@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>ProjectBrain captions</title>
+  <style>
+    body {
+      width: 320px;
+      padding: 14px;
+      font: 14px/1.5 system-ui;
+      color: #212339;
+      background: #faf9ff;
+    }
+    h1 {
+      font-size: 19px;
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      border: 1px solid #cacada;
+      border-radius: 9px;
+      padding: 7px;
+      margin: 4px 0;
+      background: white;
+    }
+    button:enabled {
+      cursor: pointer;
+      color: #4326a8;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    #status {
+      color: #442e8f;
+    }
+  </style>
+  <h1>ProjectBrain · Captions</h1>
+  <p id="instructions">
+    Enable live captions in your meeting. Select only the caption panel. Export
+    before closing or refreshing the tab.
+  </p>
+  <label
+    ><input type="checkbox" id="consent" /> <span id="permission">Everyone has agreed to transcription.</span></label
+  >
+  <label
+    >When capture stops
+    <select id="destination">
+      <option value="">Keep draft in this tab</option>
+    </select>
+  </label>
+  <small id="hint"
+    >For automatic transfer, open New standup in your local workspace and choose
+    Receive captions. Then reopen this popup.</small
+  >
+  <label><input type="checkbox" id="detect"/> Find captions automatically on Teams, Meet or Zoom. Wait up to two minutes for the panel to appear.</label>
+  <div>
+    <button id="start" disabled>Start capture</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="clear" disabled>Discard</button>
+  </div>
+  <p role="status" id="status">Ready</p>
+  <label
+    >Review before exporting<textarea
+      rows="8"
+      id="draft"
+      maxlength="100000"
+      readonly
+    ></textarea>
+  </label>
+  <button id="copy" disabled>Copy text</button>
+  <button id="save" disabled>Export transcript</button>
+  <p id="transfer-note">With a paired project, press Stop to transfer captions. The popup confirms whether the draft was saved. Otherwise export the file to import it in Standups.</p>
+  <script src="popup.js"></script>
+</html>

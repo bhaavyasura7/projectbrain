@@ -1,0 +1,9 @@
+{
+  "name": "ProjectBrain",
+  "short_name": "ProjectBrain",
+  "description": "From standup to next steps — evidenced software project coordination.",
+  "start_url": "/workspace",
+  "display": "standalone",
+  "background_color": "#f6f5ff",
+  "theme_color": "#4326a8"
+}
